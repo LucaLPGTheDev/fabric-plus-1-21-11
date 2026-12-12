@@ -1,16 +1,8 @@
-package com.example;
+package com.example.client.mixin;
 
-import net.fabricmc.api.ModInitializer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.minecraft.client.MinecraftClient;
+import org.spongepowered.asm.mixin.Mixin;
 
-public class ExampleMod implements ModInitializer {
-	public static final String MOD_ID = "modid";
-
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-
-	@Override
-	public void onInitialize() {
-		LOGGER.info("Fabric Plus+ loaded");
-	}
+@Mixin(MinecraftClient.class)
+public class ExampleClientMixin {
 }

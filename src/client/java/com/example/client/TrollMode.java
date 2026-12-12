@@ -1,4 +1,3 @@
-
 package com.example;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -137,7 +136,6 @@ public class TrollMode implements ClientModInitializer {
             lastScare = now;
             jumpscareEnd = now + SCARE_MS;
 
-            // Correct Minecraft 1.21.11 sound method
             scareSound = PositionedSoundInstance.master(
                     SCARE_SOUND,
                     1.0f,

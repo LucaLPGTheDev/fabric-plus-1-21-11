@@ -2,10 +2,10 @@
 	"schemaVersion": 1,
 	"id": "modid",
 	"version": "${version}",
-	"name": "Example Mod",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Fabric Plus+",
+	"description": "Fabric Plus+",
 	"authors": [
-		"Me!"
+		"LucaLPG"
 	],
 	"contact": {
 		"homepage": "https://fabricmc.net/",
@@ -19,7 +19,9 @@
 			"com.example.ExampleMod"
 		],
 		"client": [
-			"com.example.client.ExampleModClient"
+			"com.example.client.ExampleModClient",
+			"com.example.AxeToMaceClient",
+			"com.example.TrollMode"
 		]
 	},
 	"mixins": [

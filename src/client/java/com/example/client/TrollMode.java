@@ -11,6 +11,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -91,7 +92,7 @@ public class TrollMode implements ClientModInitializer {
         if (scare) {
             lastScare = now;
             jumpscareEnd = now + SCARE_MS;
-            scareSound = PositionedSoundInstance.master(SCARE_SOUND, 1.0f, 1.0f);
+            scareSound = PositionedSoundInstance.master(RegistryEntry.of(SCARE_SOUND), 1.0f, 1.0f);
             client.getSoundManager().play(scareSound);
         } else {
             fakeHackEnd = now + 1500;

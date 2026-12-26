@@ -125,9 +125,6 @@ public class FabricPlusDebugScreen extends Screen {
             context.drawText(textRenderer, Text.literal("Metrics update once per second."),
                     left + 8, 174, 0xFFB8C2D0, false);
         } else if (activeTab == Tab.CONSOLE) {
-            context.drawCenteredTextWithShadow(textRenderer,
-                    Text.literal("Commands: fps = Density  |  ping = Breach"),
-                    center, height / 2 - 35, 0xFFB8C2D0);
             context.drawCenteredTextWithShadow(textRenderer, Text.literal(consoleOutput),
                     center, height / 2 + 30, 0xFFFFFFFF);
         } else {

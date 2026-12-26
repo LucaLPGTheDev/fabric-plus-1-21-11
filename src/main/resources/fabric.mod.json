@@ -2,8 +2,8 @@
 	"schemaVersion": 1,
 	"id": "modid",
 	"version": "${version}",
-	"name": "Fabric Plus+",
-	"description": "Fabric Plus+",
+	"name": "fabricplusplus",
+	"description": "fabricplusplus",
 	"authors": [
 		"LucaLPG"
 	],

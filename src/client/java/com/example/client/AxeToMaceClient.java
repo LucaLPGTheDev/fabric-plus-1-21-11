@@ -13,6 +13,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.text.Text;
@@ -114,6 +115,13 @@ public class AxeToMaceClient implements ClientModInitializer {
 
             ItemStack held = client.player.getMainHandStack();
 
+            // Only swap between axe and mace while targeting another player.
+            if (!(client.crosshairTarget instanceof EntityHitResult hit)
+                    || !(hit.getEntity() instanceof PlayerEntity target)
+                    || target == client.player) {
+                return;
+            }
+
             if (held.isIn(ItemTags.AXES)) {
                 int best = -1, bestScore = -1;
                 for (int i = 0; i < 9; i++) {
@@ -121,20 +129,28 @@ public class AxeToMaceClient implements ClientModInitializer {
                     if (score > bestScore) { bestScore = score; best = i; }
                 }
                 if (best != -1) client.player.getInventory().setSelectedSlot(best);
-            } else if (held.isOf(Items.MACE)) {
+            } else if (held.isOf(Items.MACE) && target.isBlocking()) {
+                // Only use the axe when the targeted player is actually blocking.
                 axeCountdown = DELAY_TICKS;
             }
         });
     }
 
     private static void autoAxeHit(MinecraftClient client) {
+        if (!(client.crosshairTarget instanceof EntityHitResult hit)
+                || !(hit.getEntity() instanceof PlayerEntity target)
+                || target == client.player || !target.isBlocking()) {
+            return;
+        }
+
+        int maceSlot = client.player.getInventory().getSelectedSlot();
         for (int i = 0; i < 9; i++) {
             if (client.player.getInventory().getStack(i).isIn(ItemTags.AXES)) {
                 client.player.getInventory().setSelectedSlot(i);
-                if (client.crosshairTarget instanceof EntityHitResult hit) {
-                    client.interactionManager.attackEntity(client.player, hit.getEntity());
-                }
+                client.interactionManager.attackEntity(client.player, target);
                 client.player.swingHand(Hand.MAIN_HAND);
+                // Return to the mace after sending the axe attack.
+                client.player.getInventory().setSelectedSlot(maceSlot);
                 return;
             }
         }

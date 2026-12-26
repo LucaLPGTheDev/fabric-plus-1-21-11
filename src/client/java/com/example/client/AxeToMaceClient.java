@@ -31,18 +31,25 @@ public class AxeToMaceClient implements ClientModInitializer {
     private static boolean wasAttackDown = false;
     private static int axeCountdown = 0;
 
-    private static KeyBinding toggleKey;
+    private static KeyBinding menuKey;
+    private static KeyBinding debugKey;
     private static final Deque<Integer> fpsSamples = new ArrayDeque<>();
     private static final Deque<Integer> pingSamples = new ArrayDeque<>();
     private static int metricTickCounter = 0;
 
     @Override
     public void onInitializeClient() {
-        toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.fabricplus.toggle",
+        KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("fabricplus", "main"));
+        menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.fabricplus.open_menu",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_R,
-                KeyBinding.Category.create(Identifier.of("fabricplus", "main"))));
+                category));
+        debugKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.fabricplus.open_debug",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_F8,
+                category));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             for (String name : new String[]{"Density", "density", "Breach", "breach"}) {
@@ -72,10 +79,17 @@ public class AxeToMaceClient implements ClientModInitializer {
         });
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
-            while (toggleKey.wasPressed()) {
+            while (menuKey.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new FabricPlusScreen());
                 } else if (client.currentScreen instanceof FabricPlusScreen) {
+                    client.setScreen(null);
+                }
+            }
+            while (debugKey.wasPressed()) {
+                if (client.currentScreen == null) {
+                    client.setScreen(new FabricPlusDebugScreen());
+                } else if (client.currentScreen instanceof FabricPlusDebugScreen) {
                     client.setScreen(null);
                 }
             }

@@ -82,9 +82,7 @@ public class AxeToMaceClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             while (menuKey.wasPressed()) {
                 if (client.currentScreen == null) {
-                    client.setScreen(new FabricPlusScreen());
-                } else if (client.currentScreen instanceof FabricPlusScreen) {
-                    client.setScreen(null);
+                    setEnabled(!enabled);
                 }
             }
             while (debugKey.wasPressed()) {

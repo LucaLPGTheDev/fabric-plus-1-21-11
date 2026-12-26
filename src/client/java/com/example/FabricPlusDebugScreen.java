@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
+import net.minecraft.client.input.KeyInput;
 import org.lwjgl.glfw.GLFW;
 
 public class FabricPlusDebugScreen extends Screen {
@@ -87,12 +88,12 @@ public class FabricPlusDebugScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ENTER && activeTab == Tab.CONSOLE && commandField.isFocused()) {
+    public boolean keyPressed(KeyInput input) {
+        if (input.key() ==  GLFW.GLFW_KEY_ENTER && activeTab == Tab.CONSOLE && commandField.isFocused()) {
             runCommand();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override

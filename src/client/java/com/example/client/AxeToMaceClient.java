@@ -54,8 +54,11 @@ public class AxeToMaceClient implements ClientModInitializer {
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             while (toggleKey.wasPressed()) {
-                enabled = !enabled;
-                axeCountdown = 0;
+                if (client.currentScreen == null) {
+                    client.setScreen(new FabricPlusScreen());
+                } else if (client.currentScreen instanceof FabricPlusScreen) {
+                    client.setScreen(null);
+                }
             }
 
             if (client.player == null || client.interactionManager == null) return;
@@ -102,6 +105,23 @@ public class AxeToMaceClient implements ClientModInitializer {
                 return;
             }
         }
+    }
+
+    public static boolean isEnabled() {
+        return enabled;
+    }
+
+    public static void setEnabled(boolean value) {
+        enabled = value;
+        axeCountdown = 0;
+    }
+
+    public static boolean isDensityPriority() {
+        return preferDensity;
+    }
+
+    public static void setDensityPriority(boolean value) {
+        preferDensity = value;
     }
 
     private static int setPriority(FabricClientCommandSource source, boolean density) {

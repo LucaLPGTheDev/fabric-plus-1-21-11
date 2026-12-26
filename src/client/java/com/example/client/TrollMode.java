@@ -136,7 +136,7 @@ public class TrollMode implements ClientModInitializer {
             lastScare = now;
             jumpscareEnd = now + SCARE_MS;
 
-            scareSound = PositionedSoundInstance.master(
+            scareSound = PositionedSoundInstance.ui(
                     SCARE_SOUND,
                     1.0f
             );

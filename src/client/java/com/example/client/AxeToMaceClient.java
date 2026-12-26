@@ -22,12 +22,12 @@ import net.minecraft.util.hit.EntityHitResult;
 import org.lwjgl.glfw.GLFW;
 
 public class AxeToMaceClient implements ClientModInitializer {
-    private static final int DELAY_TICKS = 1; // 1 tick = 50ms, 10 = 500ms
+    private static final int DELAY_TICKS = 1;
 
     private static boolean enabled = true;
     private static boolean preferDensity = true;
     private static boolean wasAttackDown = false;
-    private static int axeCountdown = 0; // >0 = axe hit pending
+    private static int axeCountdown = 0;
 
     private static KeyBinding toggleKey;
 
@@ -39,7 +39,6 @@ public class AxeToMaceClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_R,
                 KeyBinding.Category.create(Identifier.of("fabricplus", "main"))));
 
-        // /priority Density Mace  or  /priority Breach Mace
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             for (String name : new String[]{"Density", "density", "Breach", "breach"}) {
                 boolean density = name.equalsIgnoreCase("density");
@@ -57,10 +56,6 @@ public class AxeToMaceClient implements ClientModInitializer {
             while (toggleKey.wasPressed()) {
                 enabled = !enabled;
                 axeCountdown = 0;
-                if (client.player != null) {
-                    client.player.sendMessage(Text.literal(
-                            "Fabric Plus+: " + (enabled ? "ON" : "OFF")), true);
-                }
             }
 
             if (client.player == null || client.interactionManager == null) return;
@@ -74,7 +69,6 @@ public class AxeToMaceClient implements ClientModInitializer {
                 return;
             }
 
-            // pending auto-hit with the axe
             if (axeCountdown > 0) {
                 axeCountdown--;
                 if (axeCountdown == 0) autoAxeHit(client);
@@ -85,7 +79,6 @@ public class AxeToMaceClient implements ClientModInitializer {
             ItemStack held = client.player.getMainHandStack();
 
             if (held.isIn(ItemTags.AXES)) {
-                // axe in hand: swap to best mace, this click lands with the mace
                 int best = -1, bestScore = -1;
                 for (int i = 0; i < 9; i++) {
                     int score = maceScore(client.player.getInventory().getStack(i));
@@ -93,7 +86,6 @@ public class AxeToMaceClient implements ClientModInitializer {
                 }
                 if (best != -1) client.player.getInventory().setSelectedSlot(best);
             } else if (held.isOf(Items.MACE)) {
-                // mace in hand: manual click lands, then auto swap to axe + click
                 axeCountdown = DELAY_TICKS;
             }
         });
@@ -118,7 +110,6 @@ public class AxeToMaceClient implements ClientModInitializer {
         return 1;
     }
 
-    // -1 = not a mace, 1 = any mace, 2 = has the preferred enchant
     private static int maceScore(ItemStack stack) {
         if (!stack.isOf(Items.MACE)) return -1;
         RegistryKey<Enchantment> wanted = preferDensity ? Enchantments.DENSITY : Enchantments.BREACH;

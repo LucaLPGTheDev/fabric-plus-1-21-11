@@ -17,7 +17,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
 import org.lwjgl.glfw.GLFW;
@@ -25,12 +24,9 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 public class AxeToMaceClient implements ClientModInitializer {
-    private static final int DELAY_TICKS = 1;
-
     private static boolean enabled = true;
     private static boolean preferDensity = true;
     private static boolean wasAttackDown = false;
-    private static int axeCountdown = 0;
 
     private static KeyBinding menuKey;
     private static KeyBinding debugKey;
@@ -100,13 +96,7 @@ public class AxeToMaceClient implements ClientModInitializer {
             wasAttackDown = down;
 
             if (!enabled || client.currentScreen != null) {
-                axeCountdown = 0;
                 return;
-            }
-
-            if (axeCountdown > 0) {
-                axeCountdown--;
-                if (axeCountdown == 0) autoAxeHit(client);
             }
 
             if (!clicked) return;
@@ -127,31 +117,8 @@ public class AxeToMaceClient implements ClientModInitializer {
                     if (score > bestScore) { bestScore = score; best = i; }
                 }
                 if (best != -1) client.player.getInventory().setSelectedSlot(best);
-            } else if (held.isOf(Items.MACE) && target.isBlocking()) {
-                // Only use the axe when the targeted player is actually blocking.
-                axeCountdown = DELAY_TICKS;
             }
         });
-    }
-
-    private static void autoAxeHit(MinecraftClient client) {
-        if (!(client.crosshairTarget instanceof EntityHitResult hit)
-                || !(hit.getEntity() instanceof PlayerEntity target)
-                || target == client.player || !target.isBlocking()) {
-            return;
-        }
-
-        int maceSlot = client.player.getInventory().getSelectedSlot();
-        for (int i = 0; i < 9; i++) {
-            if (client.player.getInventory().getStack(i).isIn(ItemTags.AXES)) {
-                client.player.getInventory().setSelectedSlot(i);
-                client.interactionManager.attackEntity(client.player, target);
-                client.player.swingHand(Hand.MAIN_HAND);
-                // Return to the mace after sending the axe attack.
-                client.player.getInventory().setSelectedSlot(maceSlot);
-                return;
-            }
-        }
     }
 
     private static void addSample(Deque<Integer> samples, int value) {
@@ -207,7 +174,6 @@ public class AxeToMaceClient implements ClientModInitializer {
 
     public static void setEnabled(boolean value) {
         enabled = value;
-        axeCountdown = 0;
     }
 
     public static boolean isDensityPriority() {

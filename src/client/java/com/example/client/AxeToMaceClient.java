@@ -64,6 +64,9 @@ public class AxeToMaceClient implements ClientModInitializer {
                 if (client.player != null && client.getNetworkHandler() != null) {
                     var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
                     if (entry != null) addSample(pingSamples, entry.getLatency());
+                    else pingSamples.clear();
+                } else {
+                    pingSamples.clear();
                 }
             }
         });
@@ -157,7 +160,7 @@ public class AxeToMaceClient implements ClientModInitializer {
             String metric = value < 0 ? "Collecting FPS samples..." :
                     "Average FPS (last 10 seconds): " + value +
                     (getFpsSampleCount() < 10 ? " (warming up: " + getFpsSampleCount() + "/10 seconds)" : "");
-            return "Priority set to Density. " + metric;
+            return "Density selected | " + metric;
         }
         if (normalized.equals("ping")) {
             preferDensity = false;
@@ -165,7 +168,7 @@ public class AxeToMaceClient implements ClientModInitializer {
             String metric = value < 0 ? "Ping unavailable; join a server to collect samples." :
                     "Average ping (last 10 seconds): " + value + " ms" +
                     (getPingSampleCount() < 10 ? " (warming up: " + getPingSampleCount() + "/10 seconds)" : "");
-            return "Priority set to Breach. " + metric;
+            return "Breach selected | " + metric;
         }
         return "Unknown command. Available commands: fps, ping";
     }

@@ -20,6 +20,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
 import org.lwjgl.glfw.GLFW;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class AxeToMaceClient implements ClientModInitializer {
     private static final int DELAY_TICKS = 1;
@@ -30,6 +32,9 @@ public class AxeToMaceClient implements ClientModInitializer {
     private static int axeCountdown = 0;
 
     private static KeyBinding toggleKey;
+    private static final Deque<Integer> fpsSamples = new ArrayDeque<>();
+    private static final Deque<Integer> pingSamples = new ArrayDeque<>();
+    private static int metricTickCounter = 0;
 
     @Override
     public void onInitializeClient() {
@@ -49,6 +54,17 @@ public class AxeToMaceClient implements ClientModInitializer {
                                         .executes(ctx -> setPriority(ctx.getSource(), density)))
                                 .then(ClientCommandManager.literal("mace")
                                         .executes(ctx -> setPriority(ctx.getSource(), density)))));
+            }
+        });
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (++metricTickCounter >= 20) {
+                metricTickCounter = 0;
+                addSample(fpsSamples, client.getCurrentFps());
+                if (client.player != null && client.getNetworkHandler() != null) {
+                    var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+                    if (entry != null) addSample(pingSamples, entry.getLatency());
+                }
             }
         });
 
@@ -105,6 +121,53 @@ public class AxeToMaceClient implements ClientModInitializer {
                 return;
             }
         }
+    }
+
+    private static void addSample(Deque<Integer> samples, int value) {
+        samples.addLast(value);
+        while (samples.size() > 10) samples.removeFirst();
+    }
+
+    private static int average(Deque<Integer> samples) {
+        if (samples.isEmpty()) return -1;
+        return (int) Math.round(samples.stream().mapToInt(Integer::intValue).average().orElse(-1));
+    }
+
+    public static int getAverageFps() {
+        return average(fpsSamples);
+    }
+
+    public static int getFpsSampleCount() {
+        return fpsSamples.size();
+    }
+
+    public static int getAveragePing() {
+        return average(pingSamples);
+    }
+
+    public static int getPingSampleCount() {
+        return pingSamples.size();
+    }
+
+    public static String runConsoleCommand(String command) {
+        String normalized = command.trim().toLowerCase(java.util.Locale.ROOT);
+        if (normalized.equals("fps")) {
+            preferDensity = true;
+            int value = getAverageFps();
+            String metric = value < 0 ? "Collecting FPS samples..." :
+                    "Average FPS (last 10 seconds): " + value +
+                    (getFpsSampleCount() < 10 ? " (warming up: " + getFpsSampleCount() + "/10 seconds)" : "");
+            return "Priority set to Density. " + metric;
+        }
+        if (normalized.equals("ping")) {
+            preferDensity = false;
+            int value = getAveragePing();
+            String metric = value < 0 ? "Ping unavailable; join a server to collect samples." :
+                    "Average ping (last 10 seconds): " + value + " ms" +
+                    (getPingSampleCount() < 10 ? " (warming up: " + getPingSampleCount() + "/10 seconds)" : "");
+            return "Priority set to Breach. " + metric;
+        }
+        return "Unknown command. Available commands: fps, ping";
     }
 
     public static boolean isEnabled() {

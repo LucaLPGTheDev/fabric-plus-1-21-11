@@ -1,4 +1,5 @@
 {
-  "key.fabricplus.toggle": "Open Fabric Plus+ Menu",
+  "key.fabricplus.open_menu": "Open Menu",
+  "key.fabricplus.open_debug": "Open Debug",
   "key.category.fabricplus.main": "Fabric Plus+"
 }

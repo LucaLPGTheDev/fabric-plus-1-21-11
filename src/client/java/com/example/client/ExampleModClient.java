@@ -11,21 +11,26 @@ import org.lwjgl.glfw.GLFW;
 public final class ExampleModClient implements ClientModInitializer {
     private static KeyBinding openMenuKey;
 
+    // Silent feature toggle state; no chat message, toast, or screen is opened.
+    private static boolean featureEnabled;
+
     @Override
     public void onInitializeClient() {
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.fabricplus.open_menu",
                 InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                GLFW.GLFW_KEY_SEMICOLON,
                 KeyBinding.Category.create(Identifier.of("fabricplus", "main"))
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
-                if (client.player != null) {
-                    client.setScreen(new OpenMenuScreen());
-                }
+                featureEnabled = !featureEnabled;
             }
         });
+    }
+
+    public static boolean isFeatureEnabled() {
+        return featureEnabled;
     }
 }
